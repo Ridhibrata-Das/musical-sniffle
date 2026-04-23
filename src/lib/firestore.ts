@@ -19,6 +19,12 @@ export interface UserProfile {
   uid: string;
   displayName: string;
   email: string;
+  photoURL?: string;
+  level: number;
+  xp: number;
+  totalXP: number;
+  cefrLevel: string;
+  streak: number;
   premiumUntil?: string | null;
   subscriptionStatus?: 'none' | 'pending' | 'active';
   createdAt?: any;
@@ -111,4 +117,12 @@ export async function rejectRequest(requestId: string, uid: string) {
   await updateDoc(doc(db, 'users', uid), {
     subscriptionStatus: 'none'
   });
+}
+
+export async function getAllUsers(): Promise<UserProfile[]> {
+  const usersSnap = await getDocs(collection(db, 'users'));
+  const users = usersSnap.docs.map(d => ({ uid: d.id, ...d.data() } as UserProfile));
+  
+  // Sort by totalXP desc
+  return users.sort((a, b) => (b.totalXP || 0) - (a.totalXP || 0));
 }

@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { StatsGrid } from '@/components/stats-grid';
 import { SubscriptionQueue } from '@/components/subscription-queue';
 import { PerformanceChart } from '@/components/performance-chart';
-import { getDashboardStats, getPendingRequests } from '@/lib/firestore';
+import { UserList } from '@/components/user-list';
+import { getDashboardStats, getPendingRequests, getAllUsers } from '@/lib/firestore';
 import { ShieldCheck, LayoutDashboard, Settings, Loader2, LogIn } from 'lucide-react';
 import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup, onAuthStateChanged, signOut } from 'firebase/auth';
@@ -18,6 +19,7 @@ const ADMIN_WHITELIST = [
 export default function AdminDashboard() {
   const [stats, setStats] = useState<any>(null);
   const [requests, setRequests] = useState<any[]>([]);
+  const [users, setUsers] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [user, setUser] = useState<any>(null);
   const [authChecking, setAuthChecking] = useState(true);
@@ -46,12 +48,14 @@ export default function AdminDashboard() {
   const refreshData = async () => {
     setLoading(true);
     try {
-      const [s, r] = await Promise.all([
+      const [s, r, u] = await Promise.all([
         getDashboardStats(),
-        getPendingRequests()
+        getPendingRequests(),
+        getAllUsers()
       ]);
       setStats(s);
       setRequests(r);
+      setUsers(u);
     } catch (e) {
       console.error("Data fetch failed:", e);
       if (e instanceof Error && e.message.includes('permission')) {
@@ -174,6 +178,10 @@ export default function AdminDashboard() {
               <div className="lg:col-span-3">
                 <SubscriptionQueue requests={requests} onRefresh={refreshData} />
               </div>
+            </div>
+
+            <div className="pt-8">
+              <UserList users={users} />
             </div>
           </>
         )}
